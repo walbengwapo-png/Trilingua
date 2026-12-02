@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class LoginController extends Controller
 {
@@ -45,7 +46,7 @@ class LoginController extends Controller
         $credentials = $request->only('email', 'password');
         $remember = $request->boolean('remember');
 
-        if (Auth::attempt($credentials, $remember)) {
+        if ($this->attemptPasswordLogin($credentials, $remember)) {
             // Clear login attempts on successful login
             $this->clearLoginAttempts($request);
 
@@ -86,6 +87,21 @@ class LoginController extends Controller
         return back()->withErrors([
             'email' => \App\Support\UserMessages::get('invalid_credentials')['message'],
         ])->onlyInput('email');
+    }
+
+    private function attemptPasswordLogin(array $credentials, bool $remember): bool
+    {
+        try {
+            return Auth::attempt($credentials, $remember);
+        } catch (RuntimeException $exception) {
+            if ($exception->getMessage() !== 'This password does not use the Bcrypt algorithm.') {
+                throw $exception;
+            }
+
+            Log::warning('Password login rejected due to an incompatible stored hash.');
+
+            return false;
+        }
     }
 
     public function logout(Request $request)

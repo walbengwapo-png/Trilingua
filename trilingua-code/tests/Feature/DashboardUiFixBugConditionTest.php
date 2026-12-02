@@ -31,7 +31,7 @@ use Tests\TestCase;
  * Expected counterexamples on unfixed code:
  *   - Dashboard renders "24" regardless of seeded record count
  *   - /translate response contains "8000" not "5000"
- *   - No element with id "speak-source-btn" in /translate response
+ *   - Read Aloud controls are still present in the /translate response
  *   - No elements with class "tab-btn" in /documents response
  *   - No elements with class "history-group" in /history response
  *   - Dashboard greeting does not contain the authenticated user's real name
@@ -214,34 +214,17 @@ class DashboardUiFixBugConditionTest extends TestCase
         $response->assertSee('"text_max_chars":8000', false);
     }
 
-    // ─── Test Case 4: Speaker icons present on New Translation page ───────────
-
-    /**
-     * Test Case 4 — Speaker icons
-     *
-     * GET /translate, assert response contains element with id "speak-source-btn".
-     *
-     * Bug Condition: Speaker (text-to-speech) icon buttons are absent from both panels.
-     * Expected Behavior: Speaker button with id "speak-source-btn" is present in source panel.
-     *
-     * EXPECTED OUTCOME ON UNFIXED CODE: FAIL
-     * Counterexample: No element with id "speak-source-btn" exists in the response HTML.
-     */
-    public function test_case_4_speaker_icons_present_on_translate_page(): void
+    public function test_case_4_read_aloud_controls_are_absent_from_translate_page(): void
     {
-        // Arrange: authenticate a user
-        $user = User::factory()->create();
-        $this->actingAs($user);
+        $this->actingAs(User::factory()->create());
 
-        // Act: GET /translate
-        $response = $this->get('/translate');
-
-        // Assert: page loads
-        $response->assertStatus(200);
-
-        // Assert: response contains the speak-source-btn element
-        // On unfixed code this FAILS because no speaker buttons exist in the blade
-        $response->assertSee('speak-source-btn', false);
+        $this->get('/translate')->assertOk()
+            ->assertDontSee('speak-source-btn', false)
+            ->assertDontSee('speak-output-btn', false)
+            ->assertSee('attach-btn', false)
+            ->assertSee('clear-btn', false)
+            ->assertSee('copy-btn', false)
+            ->assertSee('save-btn', false);
     }
 
     // ─── Test Case 5: My Documents tab filters present ────────────────────────
@@ -405,11 +388,9 @@ class DashboardUiFixBugConditionTest extends TestCase
             false
         );
 
-        // Bug 4: no speaker icon button
-        $translateResponse->assertSee(
-            'speak-source-btn',
-            false
-        );
+        // Bug 4: neither Read Aloud control is rendered.
+        $translateResponse->assertDontSee('speak-source-btn', false)
+            ->assertDontSee('speak-output-btn', false);
 
         // ── Bug 5: My Documents ──────────────────────────────────────────────
         $this->mock(HistoryService::class, function ($mock) use ($docRecords) {

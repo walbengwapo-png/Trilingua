@@ -355,7 +355,6 @@
 }
 
 /* ── Footer buttons ─────────────────────────────────────────────────────── */
-.speak-btn,
 .clear-btn {
     background: none;
     border: none;
@@ -370,10 +369,7 @@
     transition: color 0.15s, background 0.15s;
 }
 
-.speak-btn:hover,
 .clear-btn:hover { color: var(--primary); background: var(--hover); }
-
-.speak-btn svg { width: 17px; height: 17px; }
 
 .clear-btn {
     gap: 5px;

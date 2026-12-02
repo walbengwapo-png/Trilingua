@@ -56,15 +56,6 @@
             </div>
 
             <div class="translation-panel__footer">
-                {{-- Speak --}}
-                <button id="speak-source-btn" type="button" class="speak-btn" aria-label="Read source text aloud" title="Read aloud">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                    </svg>
-                </button>
-
                 {{-- Attach file --}}
                 <button id="attach-btn" type="button" class="attach-btn" title="Attach a document">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -113,15 +104,6 @@
             </div>
 
             <div class="translation-panel__footer">
-                {{-- Speak --}}
-                <button id="speak-output-btn" type="button" class="speak-btn" aria-label="Read translation aloud" title="Read aloud">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                    </svg>
-                </button>
-
                 {{-- Copy --}}
                 <button id="copy-btn" type="button" class="action-btn" aria-disabled="true" title="Copy translation">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -718,29 +700,6 @@
         document.body.removeChild(a); URL.revokeObjectURL(url);
         if (window.showToast) showToast('success', 'File saved', 'Translation saved as .txt file.');
     });
-
-    // ── Text-to-speech ────────────────────────────────────────────────────────
-    var speakSrc = document.getElementById('speak-source-btn');
-    var speakOut = document.getElementById('speak-output-btn');
-
-    if (!window.speechSynthesis) {
-        if (speakSrc) speakSrc.style.display = 'none';
-        if (speakOut) speakOut.style.display = 'none';
-    } else {
-        function getLang(val) { return val === 'English' ? 'en-US' : val === 'Filipino' ? 'fil-PH' : 'ceb'; }
-        speakSrc.addEventListener('click', function () {
-            window.speechSynthesis.cancel();
-            var t = sourceText.value.trim(); if (!t) return;
-            var u = new SpeechSynthesisUtterance(t); u.lang = getLang(sourceLang.value);
-            window.speechSynthesis.speak(u);
-        });
-        speakOut.addEventListener('click', function () {
-            window.speechSynthesis.cancel();
-            var t = outputText.textContent.trim(); if (!t) return;
-            var u = new SpeechSynthesisUtterance(t); u.lang = getLang(targetLang.value);
-            window.speechSynthesis.speak(u);
-        });
-    }
 
 })();
 </script>

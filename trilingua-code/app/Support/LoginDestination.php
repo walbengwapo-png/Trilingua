@@ -9,7 +9,8 @@ class LoginDestination
 {
     public static function take(Request $request): string
     {
-        $fallback = route('dashboard');
+        $isAdmin = (bool) $request->user()?->is_admin;
+        $fallback = route($isAdmin ? 'admin.dashboard' : 'dashboard');
         $target = $request->session()->pull('url.intended');
         if (!is_string($target) || preg_match('/[\\\\\x00-\x20]/', $target)) {
             return $fallback;
@@ -29,7 +30,7 @@ class LoginDestination
             $route = Route::getRoutes()->match(Request::create($target, 'GET'));
             $allowed = ['dashboard', 'translate', 'history', 'history.view', 'documents', 'bookmarks',
                 'notifications.page', 'profile', 'settings'];
-            if ($request->user()?->is_admin) {
+            if ($isAdmin) {
                 $allowed = array_merge($allowed, ['admin.dashboard', 'admin.review.index', 'admin.review.show',
                     'admin.audit', 'admin.jobs.index', 'admin.users.index', 'admin.users.show']);
             }
